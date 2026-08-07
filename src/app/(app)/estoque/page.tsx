@@ -1,8 +1,23 @@
-export default function EstoquePage() {
+import { createClient } from '@/utils/supabase/server'
+import { EstoqueClient } from './EstoqueClient'
+
+export default async function EstoquePage() {
+  const supabase = await createClient()
+  const { data: produtos, error } = await supabase
+    .from('produtos')
+    .select('*')
+    .order('nome')
+
   return (
-    <main className="p-6">
+    <main className="mx-auto max-w-4xl px-4 py-6">
       <h1 className="text-2xl font-semibold">Estoque</h1>
-      <p className="mt-2 text-gray-500">Em breve.</p>
+      {error ? (
+        <p className="mt-4 text-sm text-red-600">
+          Não foi possível carregar os produtos: {error.message}
+        </p>
+      ) : (
+        <EstoqueClient produtosIniciais={produtos ?? []} />
+      )}
     </main>
   )
 }

@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
+import { NavBar } from './_components/NavBar'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -11,5 +12,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect('/login')
   }
 
-  return <div className="min-h-screen">{children}</div>
+  return (
+    <div className="min-h-screen">
+      <NavBar />
+      {children}
+    </div>
+  )
 }
