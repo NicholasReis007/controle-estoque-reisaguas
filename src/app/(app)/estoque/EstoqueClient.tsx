@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import type { Produto } from '@/types/produto'
+import { formatarMoeda } from '@/lib/format'
 import { EstoqueBarChart } from './EstoqueBarChart'
 import { ProdutoForm } from './ProdutoForm'
 
@@ -89,13 +90,14 @@ export function EstoqueClient({ produtosIniciais }: { produtosIniciais: Produto[
               <th className="py-2 pr-2 font-normal">Nome</th>
               <th className="py-2 pr-2 font-normal">Categoria</th>
               <th className="py-2 pr-2 text-right font-normal">Qtd.</th>
+              <th className="py-2 pr-2 text-right font-normal">Valor</th>
               <th className="py-2 pl-2 font-normal">Ações</th>
             </tr>
           </thead>
           <tbody>
             {produtosFiltrados.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-4 text-center text-[var(--text-muted)]">
+                <td colSpan={5} className="py-4 text-center text-[var(--text-muted)]">
                   Nenhum produto encontrado.
                 </td>
               </tr>
@@ -105,6 +107,7 @@ export function EstoqueClient({ produtosIniciais }: { produtosIniciais: Produto[
                   <td className="py-2 pr-2">{produto.nome}</td>
                   <td className="py-2 pr-2 text-[var(--text-secondary)]">{produto.categoria}</td>
                   <td className="py-2 pr-2 text-right tabular-nums">{produto.quantidade}</td>
+                  <td className="py-2 pr-2 text-right tabular-nums">{formatarMoeda(produto.valor)}</td>
                   <td className="py-2 pl-2">
                     <div className="flex gap-3">
                       <button

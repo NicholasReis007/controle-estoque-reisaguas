@@ -15,6 +15,7 @@ export function ProdutoForm({ produto, categoriasExistentes, onClose, onSaved }:
   const [nome, setNome] = useState(produto?.nome ?? '')
   const [quantidade, setQuantidade] = useState(String(produto?.quantidade ?? 0))
   const [categoria, setCategoria] = useState(produto?.categoria ?? '')
+  const [valor, setValor] = useState(String(produto?.valor ?? 0))
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -30,6 +31,7 @@ export function ProdutoForm({ produto, categoriasExistentes, onClose, onSaved }:
       nome: nome.trim(),
       quantidade: Number(quantidade),
       categoria: categoria.trim(),
+      valor: Number(valor),
     }
 
     const { error } = isEdicao
@@ -76,6 +78,20 @@ export function ProdutoForm({ produto, categoriasExistentes, onClose, onSaved }:
             required
             value={quantidade}
             onChange={(e) => setQuantidade(e.target.value)}
+            className="w-full rounded border border-[var(--baseline)] bg-transparent px-3 py-2"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="valor" className="text-sm text-[var(--text-secondary)]">Valor unitário (R$)</label>
+          <input
+            id="valor"
+            type="number"
+            min={0}
+            step="0.01"
+            required
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
             className="w-full rounded border border-[var(--baseline)] bg-transparent px-3 py-2"
           />
         </div>
