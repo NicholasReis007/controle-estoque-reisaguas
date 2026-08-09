@@ -5,7 +5,7 @@ export default async function FaturamentoPage() {
   const supabase = await createClient()
   const { data: faturamentos, error } = await supabase
     .from('faturamentos')
-    .select('*')
+    .select('*, faturamento_itens(*)')
     .order('data_pagamento', { ascending: false })
     .order('created_at', { ascending: false })
 

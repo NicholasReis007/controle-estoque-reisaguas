@@ -18,6 +18,11 @@ function formatarData(data: string) {
   return `${d}/${m}/${a}`
 }
 
+const MESES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+]
+
 export function FaturamentoClient({ faturamentosIniciais }: { faturamentosIniciais: Faturamento[] }) {
   const agora = new Date()
   const anoAtual = agora.getFullYear()
@@ -31,6 +36,10 @@ export function FaturamentoClient({ faturamentosIniciais }: { faturamentosInicia
 
   const [anoSelecionado, setAnoSelecionado] = useState(anoAtual)
   const [limpando, setLimpando] = useState(false)
+  const [mostrarItens, setMostrarItens] = useState(false)
+  const [periodoItens, setPeriodoItens] = useState<string>('ano')
+  const [buscaPaga, setBuscaPaga] = useState('')
+  const [mesPaga, setMesPaga] = useState<string>('todos')
   const router = useRouter()
 
   async function limparAno() {
@@ -86,6 +95,31 @@ export function FaturamentoClient({ faturamentosIniciais }: { faturamentosInicia
     return meses
   }, [doAnoSelecionado])
 
+  const itensPorProduto = useMemo(() => {
+    const base =
+      periodoItens === 'ano'
+        ? doAnoSelecionado
+        : doAnoSelecionado.filter((f) => mes(f.data_pagamento) === Number(periodoItens))
+    const porProduto = new Map<string, number>()
+    for (const f of base) {
+      for (const it of f.faturamento_itens ?? []) {
+        porProduto.set(it.produto_nome, (porProduto.get(it.produto_nome) ?? 0) + it.quantidade)
+      }
+    }
+    return Array.from(porProduto, ([nome, quantidade]) => ({ nome, quantidade })).sort(
+      (a, b) => b.quantidade - a.quantidade
+    )
+  }, [doAnoSelecionado, periodoItens])
+
+  const pagasFiltradas = useMemo(() => {
+    const b = buscaPaga.trim().toLowerCase()
+    return doAnoSelecionado.filter((f) => {
+      const combinaBusca = !b || f.comprador.toLowerCase().includes(b)
+      const combinaMes = mesPaga === 'todos' || mes(f.data_pagamento) === Number(mesPaga)
+      return combinaBusca && combinaMes
+    })
+  }, [doAnoSelecionado, buscaPaga, mesPaga])
+
   if (faturamentosIniciais.length === 0) {
     return (
       <p className="mt-4 text-sm text-[var(--text-muted)]">
@@ -98,13 +132,13 @@ export function FaturamentoClient({ faturamentosIniciais }: { faturamentosInicia
     <div className="mt-4 space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border border-[var(--gridline)] bg-gradient-to-b from-[var(--brand-soft)] to-[var(--background)] p-4">
-          <p className="text-sm text-[var(--text-secondary)]">Faturamento deste mês</p>
+          <p className="text-sm text-[var(--text-secondary)]">Faturamento do mês</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--brand)]">
             {formatarMoeda(totalEsteMes)}
           </p>
         </div>
         <div className="rounded-xl border border-[var(--gridline)] bg-gradient-to-b from-[var(--gold-soft)] to-[var(--background)] p-4">
-          <p className="text-sm text-[var(--text-secondary)]">Faturamento deste ano</p>
+          <p className="text-sm text-[var(--text-secondary)]">Faturamento do ano</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--gold-strong)]">
             {formatarMoeda(totalEsteAno)}
           </p>
@@ -135,10 +169,84 @@ export function FaturamentoClient({ faturamentosIniciais }: { faturamentosInicia
         <FaturamentoChart dadosMensais={dadosMensais} />
       </section>
 
+      <section className="rounded-xl border border-[var(--gridline)] bg-[var(--surface)]">
+        <button
+          onClick={() => setMostrarItens((v) => !v)}
+          aria-expanded={mostrarItens}
+          className="flex w-full items-center justify-between gap-2 p-4 text-left"
+        >
+          <span className="flex items-center gap-2">
+            <span className="h-4 w-1 rounded-full bg-[var(--brand)]" />
+            <span className="text-sm font-semibold">Quantidade vendida por produto</span>
+          </span>
+          <span className="text-xs text-[var(--text-muted)]">
+            {mostrarItens ? 'ocultar ▲' : 'mostrar ▼'}
+          </span>
+        </button>
+        {mostrarItens && (
+          <div className="overflow-x-auto border-t border-[var(--gridline)] p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <label className="text-sm text-[var(--text-secondary)]">Período:</label>
+              <select
+                value={periodoItens}
+                onChange={(e) => setPeriodoItens(e.target.value)}
+                className="rounded border border-[var(--baseline)] px-2 py-1 text-sm"
+              >
+                <option value="ano">Ano todo ({anoSelecionado})</option>
+                {MESES.map((nome, i) => (
+                  <option key={i} value={i}>{nome} de {anoSelecionado}</option>
+                ))}
+              </select>
+            </div>
+            {itensPorProduto.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">Nenhum item vendido neste período.</p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--gridline)] text-[var(--text-muted)]">
+                    <th className="py-2 pr-2 font-normal">Produto</th>
+                    <th className="py-2 pl-2 text-right font-normal">Qtd. vendida</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {itensPorProduto.map((item) => (
+                    <tr key={item.nome} className="border-b border-[var(--gridline)]">
+                      <td className="py-2 pr-2">{item.nome}</td>
+                      <td className="py-2 pl-2 text-right tabular-nums">{item.quantidade}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="overflow-x-auto">
-        <h2 className="mb-3 text-sm font-medium text-[var(--text-secondary)]">
-          Vendas pagas em {anoSelecionado}
-        </h2>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-medium text-[var(--text-secondary)]">
+            Vendas pagas em {anoSelecionado}
+          </h2>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              placeholder="Buscar comprador..."
+              value={buscaPaga}
+              onChange={(e) => setBuscaPaga(e.target.value)}
+              className="min-w-40 rounded border border-[var(--baseline)] bg-[var(--background)] px-3 py-1.5 text-sm"
+            />
+            <select
+              value={mesPaga}
+              onChange={(e) => setMesPaga(e.target.value)}
+              className="rounded border border-[var(--baseline)] px-2 py-1.5 text-sm"
+            >
+              <option value="todos">Todos os meses</option>
+              {MESES.map((nome, i) => (
+                <option key={i} value={i}>{nome}</option>
+              ))}
+            </select>
+          </div>
+        </div>
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--gridline)] text-[var(--text-muted)]">
@@ -148,14 +256,14 @@ export function FaturamentoClient({ faturamentosIniciais }: { faturamentosInicia
             </tr>
           </thead>
           <tbody>
-            {doAnoSelecionado.length === 0 ? (
+            {pagasFiltradas.length === 0 ? (
               <tr>
                 <td colSpan={3} className="py-4 text-center text-[var(--text-muted)]">
-                  Nenhuma venda paga neste ano.
+                  Nenhuma venda paga encontrada.
                 </td>
               </tr>
             ) : (
-              doAnoSelecionado.map((f) => (
+              pagasFiltradas.map((f) => (
                 <tr key={f.id} className="border-b border-[var(--gridline)]">
                   <td className="py-2 pr-2 tabular-nums">{formatarData(f.data_pagamento)}</td>
                   <td className="py-2 pr-2">{f.comprador}</td>
