@@ -10,6 +10,9 @@ export function NavBar() {
           <Link href="/estoque" className="text-[var(--text-secondary)] hover:text-[var(--foreground)]">
             Estoque
           </Link>
+          <Link href="/entregas" className="text-[var(--text-secondary)] hover:text-[var(--foreground)]">
+            Entregas
+          </Link>
           <Link href="/vendas" className="text-[var(--text-secondary)] hover:text-[var(--foreground)]">
             Vendas
           </Link>
