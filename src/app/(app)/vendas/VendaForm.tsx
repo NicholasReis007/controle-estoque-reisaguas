@@ -211,7 +211,7 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)] disabled:opacity-50"
+            className="rounded-lg bg-[var(--brand)] px-3 py-2 text-sm text-white transition-colors hover:bg-[var(--brand-hover)] disabled:opacity-50"
           >
             {loading ? 'Salvando...' : 'Salvar'}
           </button>

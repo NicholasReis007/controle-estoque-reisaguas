@@ -72,14 +72,17 @@ export function EstoqueClient({ produtosIniciais }: { produtosIniciais: Produto[
         </select>
         <button
           onClick={() => setMostrarForm(true)}
-          className="ml-auto rounded bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)]"
+          className="ml-auto rounded-lg bg-[var(--brand)] px-3 py-2 text-sm text-white transition-colors hover:bg-[var(--brand-hover)]"
         >
           + Novo produto
         </button>
       </div>
 
-      <section>
-        <h2 className="mb-3 text-sm font-medium text-[var(--text-secondary)]">Quantidades</h2>
+      <section className="relative overflow-hidden rounded-xl border border-[var(--gridline)] bg-[var(--surface)] p-4">
+        <div className="mb-4 flex items-center gap-2">
+          <span className="h-4 w-1 rounded-full bg-[var(--gold)]" />
+          <h2 className="text-sm font-semibold text-[var(--foreground)]">Quantidades em estoque</h2>
+        </div>
         <EstoqueBarChart produtos={produtosFiltrados} />
       </section>
 

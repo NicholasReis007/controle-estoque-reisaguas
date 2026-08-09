@@ -100,7 +100,7 @@ export function EntregasClient({
         <button
           onClick={() => setMostrarForm(true)}
           disabled={produtos.length === 0}
-          className="ml-auto rounded bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)] disabled:opacity-50"
+          className="ml-auto rounded-lg bg-[var(--brand)] px-3 py-2 text-sm text-white transition-colors hover:bg-[var(--brand-hover)] disabled:opacity-50"
         >
           + Nova entrega
         </button>

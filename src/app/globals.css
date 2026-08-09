@@ -1,14 +1,27 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f4f8fc;
+  --foreground: #0f1b2d;
+
+  --brand: #1668c0;
+  --brand-hover: #12559e;
+  --brand-soft: #e8f1fb;
+
+  --gold: #b8860b;
+  --gold-strong: #9a6f08;
+  --gold-soft: #f7edcf;
 
   --chart-bar: #2a78d6;
-  --text-secondary: #52514e;
-  --text-muted: #898781;
-  --gridline: #e1e0d9;
-  --baseline: #c3c2b7;
+  --chart-bar-top: #63a8ef;
+
+  --text-secondary: #45566a;
+  --text-muted: #7d8b9c;
+  --gridline: #e4ebf3;
+  --baseline: #cdd8e5;
 }
 
 @theme inline {
@@ -20,19 +33,43 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+
+    --background: #0b1420;
+    --surface: #111e2e;
+    --foreground: #e8f0f8;
+
+    --brand: #3f92e8;
+    --brand-hover: #5aa2ec;
+    --brand-soft: #15273c;
+
+    --gold: #d9b84e;
+    --gold-strong: #e6c766;
+    --gold-soft: #241f10;
 
     --chart-bar: #3987e5;
-    --text-secondary: #c3c2b7;
-    --text-muted: #898781;
-    --gridline: #2c2c2a;
-    --baseline: #383835;
+    --chart-bar-top: #6db3f2;
+
+    --text-secondary: #a7b6c8;
+    --text-muted: #6f8093;
+    --gridline: #223247;
+    --baseline: #2f4258;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
+
+/* Garante legibilidade das opcoes de select em ambos os temas */
+select {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+option {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
