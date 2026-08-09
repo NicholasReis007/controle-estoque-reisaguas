@@ -42,11 +42,11 @@ export function VendasClient({
   }
 
   async function pagarVenda(venda: Venda) {
-    if (!window.confirm(`Confirmar pagamento de "${venda.comprador}"? O post-it será removido.`)) return
+    if (!window.confirm(`Confirmar pagamento de "${venda.comprador}"? A venda vai para o Faturamento.`)) return
 
     setProcessandoId(venda.id)
     const supabase = createClient()
-    await supabase.from('vendas').delete().eq('id', venda.id)
+    await supabase.rpc('pagar_venda', { p_venda_id: venda.id })
     setProcessandoId(null)
     router.refresh()
   }

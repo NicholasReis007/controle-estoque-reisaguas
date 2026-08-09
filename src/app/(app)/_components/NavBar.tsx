@@ -9,6 +9,7 @@ const links = [
   { href: '/estoque', label: 'Estoque' },
   { href: '/entregas', label: 'Entregas' },
   { href: '/vendas', label: 'Vendas' },
+  { href: '/faturamento', label: 'Faturamento' },
 ]
 
 export function NavBar() {
