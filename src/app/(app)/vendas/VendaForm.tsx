@@ -10,7 +10,7 @@ type ItemForm = {
   produtoId: string
   produtoNome: string
   quantidade: string
-  valorUnitario: number
+  valorUnitario: string
 }
 
 type VendaFormProps = {
@@ -24,6 +24,10 @@ function hoje() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function itemVazio(): ItemForm {
+  return { produtoId: '', produtoNome: '', quantidade: '1', valorUnitario: '0' }
+}
+
 export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps) {
   const isEdicao = Boolean(venda)
 
@@ -35,9 +39,9 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
           produtoId: item.produto_id ?? '',
           produtoNome: item.produto_nome,
           quantidade: String(item.quantidade),
-          valorUnitario: item.valor_unitario,
+          valorUnitario: String(item.valor_unitario),
         }))
-      : [{ produtoId: '', produtoNome: '', quantidade: '1', valorUnitario: 0 }]
+      : [itemVazio()]
   )
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -47,7 +51,7 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
   }
 
   function adicionarItem() {
-    setItens((atual) => [...atual, { produtoId: '', produtoNome: '', quantidade: '1', valorUnitario: 0 }])
+    setItens((atual) => [...atual, itemVazio()])
   }
 
   function removerItem(index: number) {
@@ -59,12 +63,12 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
     atualizarItem(index, {
       produtoId,
       produtoNome: produto?.nome ?? '',
-      valorUnitario: produto?.valor ?? 0,
+      valorUnitario: String(produto?.valor ?? 0),
     })
   }
 
   const total = itens.reduce(
-    (soma, item) => soma + Number(item.quantidade || 0) * item.valorUnitario,
+    (soma, item) => soma + Number(item.quantidade || 0) * Number(item.valorUnitario || 0),
     0
   )
 
@@ -84,7 +88,7 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
       produto_id: item.produtoId,
       produto_nome: item.produtoNome,
       quantidade: Number(item.quantidade),
-      valor_unitario: item.valorUnitario,
+      valor_unitario: Number(item.valorUnitario || 0),
     }))
 
     const { error } = isEdicao
@@ -117,7 +121,7 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
     <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg space-y-4 rounded-lg bg-[var(--background)] p-6 shadow-lg"
+        className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-lg bg-[var(--background)] p-6 shadow-lg"
       >
         <h2 className="text-lg font-semibold">
           {isEdicao ? 'Editar venda' : 'Nova venda'}
@@ -150,41 +154,66 @@ export function VendaForm({ venda, produtos, onClose, onSaved }: VendaFormProps)
 
         <div className="space-y-2">
           <p className="text-sm text-[var(--text-secondary)]">Itens</p>
-          {itens.map((item, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <select
-                value={item.produtoId}
-                onChange={(e) => selecionarProduto(index, e.target.value)}
-                className="flex-1 rounded border border-[var(--baseline)] bg-transparent px-2 py-2 text-sm"
-              >
-                <option value="" disabled>
-                  {item.produtoNome || 'Selecione um produto'}
-                </option>
-                {produtos.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nome} ({p.quantidade} em estoque)
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                min={1}
-                required
-                value={item.quantidade}
-                onChange={(e) => atualizarItem(index, { quantidade: e.target.value })}
-                className="w-20 rounded border border-[var(--baseline)] bg-transparent px-2 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => removerItem(index)}
-                disabled={itens.length === 1}
-                className="text-red-600 hover:text-red-700 disabled:opacity-30"
-                aria-label="Remover item"
-              >
-                ✕
-              </button>
-            </div>
-          ))}
+          {itens.map((item, index) => {
+            const subtotal = Number(item.quantidade || 0) * Number(item.valorUnitario || 0)
+            return (
+              <div key={index} className="rounded-lg border border-[var(--gridline)] p-3">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={item.produtoId}
+                    onChange={(e) => selecionarProduto(index, e.target.value)}
+                    className="flex-1 rounded border border-[var(--baseline)] px-2 py-2 text-sm"
+                  >
+                    <option value="" disabled>
+                      {item.produtoNome || 'Selecione um produto'}
+                    </option>
+                    {produtos.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nome} ({p.quantidade} em estoque)
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => removerItem(index)}
+                    disabled={itens.length === 1}
+                    className="text-red-600 hover:text-red-700 disabled:opacity-30"
+                    aria-label="Remover item"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="mt-2 flex items-end gap-3">
+                  <div className="w-20">
+                    <label className="mb-1 block text-xs text-[var(--text-muted)]">Quantidade</label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={item.quantidade}
+                      onChange={(e) => atualizarItem(index, { quantidade: e.target.value })}
+                      className="w-full rounded border border-[var(--baseline)] bg-transparent px-2 py-2 text-sm"
+                    />
+                  </div>
+                  <div className="w-28">
+                    <label className="mb-1 block text-xs text-[var(--text-muted)]">Valor unit. (R$)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      required
+                      value={item.valorUnitario}
+                      onChange={(e) => atualizarItem(index, { valorUnitario: e.target.value })}
+                      className="w-full rounded border border-[var(--baseline)] bg-transparent px-2 py-2 text-sm"
+                    />
+                  </div>
+                  <p className="ml-auto pb-2 text-sm text-[var(--text-secondary)]">
+                    <span className="tabular-nums">{formatarMoeda(subtotal)}</span>
+                  </p>
+                </div>
+              </div>
+            )
+          })}
           <button
             type="button"
             onClick={adicionarItem}
